@@ -1,0 +1,30 @@
+/**Trigger Button Style**/
+.btn-container {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 50px;
+}
+
+.btn {
+  padding: 12px 24px;
+  font-size: 16px;
+  font-family: sans-serif;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+  background-color: #2ec4b6;
+  color: white;
+}
+
+/**Alerta Exito**/
+.alert_success {
+  background-color: #d4edda;
+  color: #4db465;
+  border: 1px solid #c3e6cb;
+  padding: 15px;
+  border-radius: 5px;
+  margin-top: 20px;
+}

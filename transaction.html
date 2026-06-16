@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Historial de Transacciones - Alky Wallet</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+
+    <style>
+        /* Fondo gris claro general */
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* Estilos de la barra de navegación */
+        .navbar {
+            background-color: #004085 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important;
+        }
+        .nav-link:hover {
+            color: #cce5ff !important;
+        }
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #ffffff;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        /* Tarjeta de Contenido */
+        .action-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 30px;
+            border-top: 5px solid #004085;
+            margin-top: 20px;
+        }
+
+        h1.text-primary {
+            color: #004085 !important;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+
+        /* Estilos para la lista de transacciones */
+        .list-group-item {
+            border-left: none;
+            border-right: none;
+            padding: 15px 20px;
+            transition: background-color 0.2s ease;
+        }
+        
+        .list-group-item:first-child {
+            border-top: none;
+        }
+        
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+
+        .list-group-item:hover {
+            background-color: #f8f9fa;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-sm">
+        <div class="container">
+            <a class="navbar-brand" href="./menu.html">Alky-Wallet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="./menu.html">Inicio</a>
+                    <a class="nav-link" href="./deposit.html">Deposito</a>
+                    <a class="nav-link" href="./sendmoney.html">Enviar Dinero</a>
+                    <a class="nav-link active" aria-current="page" href="./transactions.html">Transacciones</a>
+                    <a class="nav-link" href="./login.html">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="py-4 mt-2">
+        <h1 class="text-primary text-capitalize text-center">Historial de Transacciones</h1>
+    </header>
+
+    <main class="container mt-2">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-10 col-lg-8">
+                
+                <div class="card shadow-sm border-0 action-card mt-0">
+                    <div class="card-body p-4">
+                        
+                        <div class="mb-4">
+                            <label for="filtroMovimientos" class="form-label fw-bold text-muted">Filtrar Movimientos</label>
+                            <select id="filtroMovimientos" class="form-select form-select-lg">
+                                <option value="todos" selected>Ver todos los movimientos</option>
+                                <option value="deposito">Solo Depósitos</option>
+                                <option value="transferencia">Solo Transferencias (Enviadas/Recibidas)</option>
+                                <option value="compra">Solo Compras</option>
+                            </select>
+                        </div>
+
+                        <h4 class="card-title text-center mb-4 mt-2 border-bottom pb-3">Últimos Movimientos</h4>
+                        
+                        <ul id="listaTransacciones" class="list-group list-group-flush mb-4">
+                        </ul>
+
+                        <div class="text-center mt-4">
+                            <a href="./menu.html" class="btn btn-outline-secondary w-100 py-2 fw-bold">Volver al Menú Principal</a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        $(document).ready(function() {
+            // historial de localStorage (o un array vacío si no hay nada)
+            let historial = JSON.parse(localStorage.getItem('wallet_transacciones')) || [];
+
+            // Función para clasificar y formatear el tipo de transacción
+            function getTipoTransaccion(tipoOriginal) {
+                // Pasamos a minúsculas para buscar palabras clave más fácil
+                let textoLower = tipoOriginal.toLowerCase();
+                
+                // Categoría para el filtro y mantenemos el texto original para mostrarse
+                if (textoLower.includes('depósito') || textoLower.includes('deposito')) {
+                    return { categoria: 'deposito', textoMostrar: tipoOriginal };
+                } else if (textoLower.includes('transferencia')) {
+                    return { categoria: 'transferencia', textoMostrar: tipoOriginal };
+                } else if (textoLower.includes('compra')) {
+                    return { categoria: 'compra', textoMostrar: tipoOriginal };
+                } else {
+                    return { categoria: 'otro', textoMostrar: tipoOriginal };
+                }
+            }
+
+            // Función principal para pintar la lista según el filtro
+            function mostrarUltimosMovimientos(filtro) {
+                // Seleccionamos la lista y la vaciamos
+                let $lista = $('#listaTransacciones');
+                $lista.empty();
+
+                // Filtramos el array de historial
+                let movimientosFiltrados = historial.filter(function(tx) {
+                    if (filtro === 'todos') {
+                        return true; // Si es "todos", los dejamos pasar todos
+                    }
+                    
+                    // Función para saber sobre la categoría de la transacción
+                    let infoTipo = getTipoTransaccion(tx.tipo);
+                    return infoTipo.categoria === filtro;
+                });
+
+                // Si no hay resultados tras filtrar, mostramos un mensaje
+                if (movimientosFiltrados.length === 0) {
+                    $lista.append(`
+                        <li class="list-group-item text-center text-muted py-4">
+                            <em>No se encontraron movimientos para esta categoría.</em>
+                        </li>
+                    `);
+                    return;
+                }
+
+                // Recorremos los movimientos filtrados y construimos el HTML
+                movimientosFiltrados.forEach(function(tx) {
+                    let infoTipo = getTipoTransaccion(tx.tipo);
+                    
+                    // Definimos colores e iconos según el signo 
+                    let colorMonto = tx.signo === '+' ? 'text-success' : 'text-danger';
+                    let icono = tx.signo === '+' ? '✔️' : '❌';
+                    let montoFormateado = parseFloat(tx.monto).toLocaleString('es-CL');
+                    
+                    // Inyección del item en la lista usando la misma estructura 
+                    $lista.append(`
+                        <li class="list-group-item d-flex justify-content-between align-items-center px-0 py-3">
+                            <div>
+                                <strong>${infoTipo.textoMostrar}</strong>
+                                <div class="text-muted small">${tx.fecha}</div>
+                            </div>
+                            <div class="${colorMonto} fw-bold">
+                                ${tx.signo}$${montoFormateado} <span>${icono}</span>
+                            </div>
+                        </li>
+                    `);
+                });
+            }
+
+            // Escuchar cuando el usuario cambia el select
+            $('#filtroMovimientos').on('change', function() {
+                let filtroElegido = $(this).val();
+                mostrarUltimosMovimientos(filtroElegido);
+            });
+
+            // Mostrar todos los movimientos al cargar la página
+            mostrarUltimosMovimientos('todos');
+        });
+    </script>
+</body>
+</html>

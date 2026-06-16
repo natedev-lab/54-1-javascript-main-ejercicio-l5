@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depósito - Alky Wallet</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        /* Fondo gris claro general */
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* Estilos barra de navegación */
+        .navbar {
+            background-color: #004085 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important;
+        }
+        .nav-link:hover {
+            color: #cce5ff !important;
+        }
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #ffffff;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        /* Tarjeta de Contenido */
+        .action-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 30px;
+            border-top: 5px solid #004085;
+            margin-top: 40px;
+        }
+
+        h1.text-primary {
+            color: #004085 !important;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+
+        /*Badge saldo actual */
+        .current-balance-badge {
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #004085;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-sm">
+        <div class="container">
+            <a class="navbar-brand" href="./menu.html">Alky-Wallet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="./menu.html">Inicio</a>
+                    <a class="nav-link active" aria-current="page" href="./deposit.html">Deposito</a>
+                    <a class="nav-link" href="./sendmoney.html">Enviar Dinero</a>
+                    <a class="nav-link" href="./transaction.html">Transacciones</a>
+                    <a class="nav-link" href="./login.html">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                
+                <div class="action-card">
+                    <h1 class="text-center text-primary mb-4">Realizar Depósito</h1>
+                    
+                    <div class="current-balance-badge">
+                        Saldo Actual: <span id="saldoPantalla">$0</span>
+                    </div>
+
+                    <div id="alertaExito" class="alert alert-success d-none text-center fw-bold" role="alert">
+                        ¡Depósito exitoso! Redirigiendo al menú...
+                    </div>
+                    <div id="alertaError" class="alert alert-danger d-none text-center fw-bold" role="alert"></div>
+
+                    <div class="mb-4 mt-2">
+                        <label class="form-label text-muted fw-bold">Monto a depositar</label>
+                        <input type="number" id="montoDeposito" class="form-control form-control-lg text-center" placeholder="$ Ej: 50000">
+                    </div>
+
+                    <button id="btnConfirmarDeposito" class="btn btn-success w-100 py-2 mb-2 fw-bold">
+                        Depositar Dinero
+                    </button>
+                    
+                    <p id="leyendaMonto" class="text-center text-success fw-bold d-none mb-3"></p>
+
+                    <a href="./menu.html" class="btn btn-outline-secondary w-100 py-2 fw-bold">Cancelar y Volver</a>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // página cargue antes de ejecutar el código
+        $(document).ready(function() {
+            
+            // saldo y mostrarlo en pantalla
+            let saldoActual = parseFloat(localStorage.getItem('wallet_saldo')) || 60000;
+            $('#saldoPantalla').text('$' + saldoActual.toLocaleString('es-CL'));
+
+            // Evento click del botón depositar
+            $('#btnConfirmarDeposito').on('click', function(evento) {
+                evento.preventDefault(); 
+                
+                // Ocultamos las alertas y leyenda por si hubo un error anterior
+                $('#alertaError').addClass('d-none');
+                $('#alertaExito').addClass('d-none');
+                $('#leyendaMonto').addClass('d-none');
+
+                const monto = parseFloat($('#montoDeposito').val());
+                
+                // Validación de monto inválido
+                if (isNaN(monto) || monto <= 0) {
+                    $('#alertaError').text("⚠️ Por favor, ingresa un monto válido mayor a 0.").removeClass('d-none');
+                    return;
+                }
+
+                // Sumar al saldo
+                let nuevoSaldo = saldoActual + monto;
+                localStorage.setItem('wallet_saldo', nuevoSaldo);
+
+                // Guardado en historial
+                let historial = JSON.parse(localStorage.getItem('wallet_transacciones')) || [];
+                const nuevaTransaccion = {
+                    tipo: 'Depósito',
+                    monto: monto,
+                    fecha: new Date().toLocaleString(),
+                    signo: '+'
+                };
+                historial.unshift(nuevaTransaccion);
+                localStorage.setItem('wallet_transacciones', JSON.stringify(historial));
+                
+                // Actualización número del saldo arriba
+                $('#saldoPantalla').text('$' + nuevoSaldo.toLocaleString('es-CL'));
+                
+                // Mostramos la leyenda debajo del formulario con el monto exacto
+                $('#leyendaMonto').text(`Acabas de depositar: $${monto.toLocaleString('es-CL')} a tu cuenta.`).removeClass('d-none');
+                
+                // Alerta Bootstrap verde
+                $('#alertaExito').removeClass('d-none');
+                
+                // Deshabilitamos el botón para que no hagan doble clic
+                $('#btnConfirmarDeposito').prop('disabled', true);
+
+                // Retraso la redirección 2.5 segundos para que se pueda leer el mensaje
+                setTimeout(function() {
+                    window.location.href = './menu.html'; 
+                }, 2500); 
+            });
+        });
+    </script>
+</body>
+</html>

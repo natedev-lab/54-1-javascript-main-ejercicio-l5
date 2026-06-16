@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet - Menú Principal</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <style>
+        /* Estilo general */
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* Estilos de la barra de navegación */
+        .navbar {
+            background-color: #004085 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important;
+        }
+        .nav-link:hover {
+            color: #cce5ff !important;
+        }
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #ffffff;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        /* Tarjeta del Menú Principal */
+        .menu-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 40px 30px;
+            border-top: 5px solid #004085;
+            text-align: center;
+        }
+
+        /* Estilos Saldo */
+        .balance-label {
+            color: #6c757d;
+            font-weight: 500;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .balance-amount {
+            color: #004085;
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        /* Botones menú */
+        .btn-menu {
+            width: 100%;
+            margin-bottom: 15px;
+            padding: 12px;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-primary:hover {
+            background-color: #004085;
+            border-color: #004085;
+            transform: translateY(-2px);
+        }
+        
+        .btn-outline-primary {
+            color: #0056b3;
+            border-color: #0056b3;
+        }
+        .btn-outline-primary:hover {
+            background-color: #0056b3;
+            color: white;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-sm">
+        <div class="container">
+            <a class="navbar-brand" href="./index.html">Alky-Wallet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="./index.html">Inicio</a>
+                    <a class="nav-link" href="./deposit.html">Deposito</a>
+                    <a class="nav-link" href="./sendmoney.html">Enviar Dinero</a>
+                    <a class="nav-link" href="./transaction.html">Transacciones</a>
+                    <a class="nav-link" href="./login.html">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container mt-4">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8 col-lg-6">
+                
+                <div id="alertContainer" class="mb-3"></div>
+                
+                <div class="menu-card">
+                    <h2 class="mb-4 text-dark">Mi Cuenta</h2>
+                    
+                    <div class="form-group">
+                        <div class="balance-label">Dinero disponible:</div>
+                        <div class="balance-amount" id="displayBalance">60.000</div>
+                    </div>
+                    <div class="mt-4">
+                        <a href="deposit.html" class="btn btn-primary btn-menu">Depositar Dinero</a>
+                        <a href="sendmoney.html" class="btn btn-outline-primary btn-menu">Enviar Dinero</a>
+                        <a href="transaction.html" class="btn btn-outline-secondary btn-menu">Ver Últimos Movimientos</a>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const botonesMenu = document.querySelectorAll('.btn-menu');
+            const alertContainer = document.getElementById("alertContainer");
+
+            // click a cada botón
+            botonesMenu.forEach(function(boton) {
+                boton.addEventListener('click', function(evento) {
+                    // Prevención que enlace cambie de página inmediatamente
+                    evento.preventDefault(); 
+
+                    // URL del botón y el texto que contiene
+                    const paginaSeleccionada = this.getAttribute('href');
+                    const textoOpcion = this.innerText; 
+
+                    // la alerta dinámica
+                    mostrarAlerta(`Redirigiendo a ${textoOpcion}...`, "success");
+
+                    // 'disabled' de Bootstrap a los botones para evitar múltiples clics
+                    botonesMenu.forEach(b => b.classList.add('disabled'));
+
+                    // redirección 2 segundos
+                    setTimeout(function() {
+                        window.location.href = paginaSeleccionada;
+                    }, 2000); 
+                });
+            });
+
+            // Funcion mejora alerta
+            function mostrarAlerta(mensaje, tipo) {
+                if (alertContainer) {
+                    alertContainer.innerHTML = `
+                    <div class="alert alert-${tipo} alert-dismissible fade show shadow-sm" role="alert">
+                            <strong>Procesando</strong> ${mensaje}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    `;
+                }
+            }
+        });
+    </script>
+    <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        let saldo = parseFloat(localStorage.getItem('wallet_saldo')) || 60000;
+        
+        // Lo mostramos en pantalla
+        const displayBalance = document.getElementById('displayBalance');
+        if (displayBalance) {
+            displayBalance.innerText = '$' + saldo.toLocaleString('es-CL');
+        }
+    });
+</script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+</body>
+</html> 

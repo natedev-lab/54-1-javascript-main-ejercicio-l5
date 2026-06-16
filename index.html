@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio - Alky-Wallet</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+
+    <script defer src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <style>
+        /* Estilo fondo */
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        /* Estilos barra de navegación */
+        .navbar {
+            background-color: #004085 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important;
+        }
+        .nav-link:hover {
+            color: #cce5ff !important;
+        }
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #ffffff;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        /* Estilos Encabezado */
+        .hero-section {
+            padding: 60px 20px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #e9ecef;
+            margin-bottom: 40px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+        }
+
+        .hero-title {
+            color: #004085;
+            font-weight: 800;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .hero-subtitle {
+            color: #6c757d;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /*características (Feature Cards) */
+        .feature-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 30px 20px;
+            border-top: 5px solid #004085;
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            height: 100%;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+
+        .feature-card img {
+            max-height: 120px;
+            margin-bottom: 20px;
+        }
+
+        .feature-title {
+            color: #004085;
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        /* Botón de acción */
+        .btn-cta {
+            background-color: #0056b3;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px; /* Botón destacar */
+            text-decoration: none;
+            transition: all 0.3s ease;
+            display: inline-block;
+            margin-top: 30px;
+        }
+
+        .btn-cta:hover {
+            background-color: #004085;
+            color: white;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav class="navbar navbar-expand-sm">
+        <div class="container">
+            <a class="navbar-brand" href="./index.html">Alky-Wallet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav ms-auto">
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section text-center">
+        <div class="container">
+            <h1 class="hero-title">Bienvenido a Alky-Wallet</h1>
+            <p class="hero-subtitle">Tu billetera digital. Gestiona tus finanzas, realiza transferencias desde un solo lugar.</p>
+            <a href="./login.html" class="btn-cta">Ingresar a mi cuenta</a>
+        </div>
+    </header>
+
+    <main class="container">
+        
+        <div class="row g-4 justify-content-center row-cols-1 row-cols-md-3">
+
+            <div class="col">
+                <div class="feature-card">
+                    <img src="./assets/img/imagen1.svg" alt="Seguridad" class="img-fluid">
+                    <h3 class="feature-title">Máxima Seguridad</h3>
+                    <p class="text-muted mb-0">Tus fondos y datos personales están protegidos con alto estándar de seguridad.</p>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="feature-card">
+                    <img src="./assets/img/imagen2.svg" alt="Transferencias" class="img-fluid">
+                    <h3 class="feature-title">Transfiere Simple</h3>
+                    <p class="text-muted mb-0">Envía y recibe dinero de tus contactos de forma instantánea y sin comisiones adicionales.</p>
+                </div>
+            </div>
+
+            <div class="col">
+                <div class="feature-card">
+                    <img src="./assets/img/imagen3.svg" alt="Control" class="img-fluid">
+                    <h3 class="feature-title">Control Total</h3>
+                    <p class="text-muted mb-0">Revisa tu historial de movimientos al instante y mantén tus finanzas organizadas.</p>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+</body>
+
+</html>

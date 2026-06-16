@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar Dinero - Alky Wallet</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding-bottom: 50px;
+        }
+
+        .navbar {
+            background-color: #004085 !important;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .navbar-brand, .nav-link {
+            color: #ffffff !important;
+        }
+        .nav-link:hover {
+            color: #cce5ff !important;
+        }
+        .nav-link.active {
+            font-weight: 600;
+            border-bottom: 2px solid #ffffff;
+        }
+        .navbar-toggler-icon {
+            filter: invert(1);
+        }
+
+        .action-card {
+            background-color: #ffffff;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            padding: 30px;
+            border-top: 5px solid #004085;
+            margin-top: 40px;
+        }
+
+        h1.text-primary {
+            color: #004085 !important;
+            font-weight: bold;
+            font-size: 1.8rem;
+        }
+
+        .current-balance-badge {
+            background-color: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            color: #004085;
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="navbar navbar-expand-sm">
+        <div class="container">
+            <a class="navbar-brand" href="./menu.html">Alky-Wallet</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavAltMarkup"
+                aria-controls="navbarNavAltMarkup" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="./menu.html">Inicio</a>
+                    <a class="nav-link" href="./deposit.html">Deposito</a>
+                    <a class="nav-link active" aria-current="page" href="./sendmoney.html">Enviar Dinero</a>
+                    <a class="nav-link" href="./transaction.html">Transacciones</a>
+                    <a class="nav-link" href="./login.html">Cerrar Sesión</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                
+                <div class="action-card">
+                    <h1 class="text-center text-primary mb-4">Enviar Dinero</h1>
+
+                    <div class="current-balance-badge">
+                        Saldo Disponible: <span id="saldoPantalla">$0</span>
+                    </div>
+
+                    <div id="alertaError" class="alert alert-danger text-center fw-bold" style="display: none;" role="alert"></div>
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold">Seleccionar Contacto</label>
+                        
+                        <input type="text" id="buscarContacto" class="form-control mb-2" placeholder="🔍 Buscar por nombre o alias...">
+                        
+                        <select id="selectorContactos" class="form-select form-select-lg mb-2">
+                            <option value="" selected disabled>Elige un contacto de tu lista...</option>
+                        </select>
+                        
+                        <button id="btnAbrirFormulario" class="btn btn-outline-primary btn-sm w-100 mt-2 fw-bold">
+                            + Agregar nuevo contacto
+                        </button>
+                    </div>
+
+                    <div id="formularioContacto" class="bg-light p-3 border rounded mb-4" style="display: none;">
+                        <h6 class="text-primary fw-bold mb-3">Datos del nuevo contacto</h6>
+                        <input type="text" id="nombreContacto" placeholder="Nombre y Apellido" class="form-control mb-2">
+                        <input type="number" id="cbuContacto" placeholder="Número de CBU (9 dígitos)" class="form-control mb-2">
+                        <input type="text" id="aliasContacto" placeholder="Alias" class="form-control mb-2">
+                        <input type="text" id="bancoContacto" placeholder="Nombre del Banco" class="form-control mb-3">
+                        
+                        <div class="d-flex gap-2">
+                            <button id="btnGuardarContacto" class="btn btn-primary w-50 fw-bold">Guardar</button>
+                            <button id="btnCancelarContacto" class="btn btn-outline-secondary w-50 fw-bold">Cancelar</button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="mb-4">
+                        <label class="form-label text-muted fw-bold">Monto a transferir ($)</label>
+                        <input type="number" id="montoTransferencia" class="form-control form-control-lg text-center" placeholder="$ Ej: 15000">
+                    </div>
+
+                    <button id="btnEnviarDinero" class="btn btn-success w-100 py-2 fs-5 mb-3 fw-bold" style="display: none;">
+                        Enviar Dinero
+                    </button>
+                    
+                    <div id="alertaExito" class="alert alert-success text-center fw-bold mt-3" style="display: none;" role="alert">
+                        ¡Transferencia exitosa! Redirigiendo...
+                    </div>
+
+                    <a href="./menu.html" class="btn btn-outline-secondary w-100 py-2 fw-bold mt-2">Volver al Menú</a>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <script>
+        $(document).ready(function() {
+            
+            let saldoActual = parseFloat(localStorage.getItem('wallet_saldo')) || 60000;
+            $('#saldoPantalla').text('$' + saldoActual.toLocaleString('es-CL'));
+
+            // Función de carga y filtro de contactos
+            function actualizarListaContactos(filtroTexto = "") {
+                let contactos = JSON.parse(localStorage.getItem('mis_contactos')) || [];
+                let $selector = $('#selectorContactos');
+                
+                // Vaciado el selector y ponemos la opción por defecto
+                $selector.empty().append('<option value="" selected disabled>Elige un contacto de tu lista...</option>');
+                
+                contactos.forEach(function(contacto) {
+                    // Si filtro coincide con el nombre o el alias (ignora mayúsculas/minúsculas)
+                    if (contacto.nombre.toLowerCase().includes(filtroTexto) || contacto.alias.toLowerCase().includes(filtroTexto)) {
+                        $selector.append(`<option value="${contacto.nombre}">${contacto.nombre} - ${contacto.banco} (${contacto.alias})</option>`);
+                    }
+                });
+            }
+
+            actualizarListaContactos();
+
+            // Buscador en tiempo real
+            $('#buscarContacto').on('input', function() {
+                let textoFiltro = $(this).val().toLowerCase();
+                actualizarListaContactos(textoFiltro);
+                $('#btnEnviarDinero').slideUp(); // Ocultar el botón al buscar
+            });
+
+            // Mostrar botón de enviar SOLO si se selecciona un contacto
+            $('#selectorContactos').on('change', function() {
+                if ($(this).val()) {
+                    $('#btnEnviarDinero').slideDown(); // Efecto suave aparecer
+                }
+            });
+
+            // (Cancelar) formulario
+            $('#btnAbrirFormulario').on('click', function(e) {
+                e.preventDefault();
+                $('#formularioContacto').slideToggle();
+            });
+
+            $('#btnCancelarContacto').on('click', function(e) {
+                e.preventDefault();
+                $('#formularioContacto').slideUp();
+                $('#alertaError').fadeOut();
+                
+                // Limpiar inputs al cancelar
+                $('#nombreContacto, #cbuContacto, #aliasContacto, #bancoContacto').val('');
+            });
+
+            // Validaciones estrictas al guardar contacto
+            $('#btnGuardarContacto').on('click', function(e) {
+                e.preventDefault();
+                $('#alertaError').fadeOut(); // Ocultar errores previos
+                
+                const nombre = $('#nombreContacto').val().trim();
+                const cbu = $('#cbuContacto').val().trim();
+                const alias = $('#aliasContacto').val().trim();
+                const banco = $('#bancoContacto').val().trim();
+
+                // Evitar campos vacíos
+                if(!nombre || !cbu || !alias || !banco) {
+                    $('#alertaError').text("⚠️ No puedes dejar campos vacíos.").fadeIn();
+                    return;
+                }
+
+                // CBU con solo 9 números
+                if(cbu.length !== 9 || isNaN(cbu)) {
+                    $('#alertaError').text("⚠️ El CBU debe contener exactamente 9 números.").fadeIn();
+                    return;
+                }
+
+                // Guardado exitoso
+                const nuevoContacto = { nombre, cbu, alias, banco };
+                let contactos = JSON.parse(localStorage.getItem('mis_contactos')) || [];
+                contactos.push(nuevoContacto);
+                localStorage.setItem('mis_contactos', JSON.stringify(contactos));
+                
+                // Limpieza visual
+                $('#nombreContacto, #cbuContacto, #aliasContacto, #bancoContacto').val('');
+                $('#formularioContacto').slideUp();
+                
+                actualizarListaContactos(); 
+                
+                // Limpiamos el buscador para que se vea toda la lista
+                $('#buscarContacto').val(''); 
+            });
+
+            // Enviado Dinero
+            $('#btnEnviarDinero').on('click', function(e) {
+                e.preventDefault();
+                $('#alertaError').fadeOut();
+
+                const destinatario = $('#selectorContactos').val();
+                const monto = parseFloat($('#montoTransferencia').val());
+                
+                saldoActual = parseFloat(localStorage.getItem('wallet_saldo')) || 60000;
+
+                if (!destinatario) {
+                    $('#alertaError').text("Por favor, selecciona un contacto.").fadeIn();
+                    return;
+                }
+                
+                if (isNaN(monto) || monto <= 0) {
+                    $('#alertaError').text("Ingresa un monto válido mayor a 0.").fadeIn();
+                    return;
+                }
+                
+                if (monto > saldoActual) {
+                    $('#alertaError').text(`⚠️ Saldo insuficiente. Tienes $${saldoActual.toLocaleString('es-CL')} disponibles.`).fadeIn();
+                    return;
+                }
+
+                // Resta de saldo e historial
+                let nuevoSaldo = saldoActual - monto;
+                localStorage.setItem('wallet_saldo', nuevoSaldo);
+
+                let historial = JSON.parse(localStorage.getItem('wallet_transacciones')) || [];
+                historial.unshift({
+                    tipo: `Transferencia a ${destinatario}`,
+                    monto: monto,
+                    fecha: new Date().toLocaleString(),
+                    signo: '-'
+                });
+                localStorage.setItem('wallet_transacciones', JSON.stringify(historial));
+
+                $('#saldoPantalla').text('$' + nuevoSaldo.toLocaleString('es-CL'));
+
+                // Leyenda éxito inferior transferencia
+                $('#alertaExito').fadeIn();
+                $('#btnEnviarDinero').prop('disabled', true); 
+                
+                setTimeout(function() {
+                    window.location.href = './menu.html';
+                }, 2000);
+            });
+        });
+    </script>
+</body>
+</html>
